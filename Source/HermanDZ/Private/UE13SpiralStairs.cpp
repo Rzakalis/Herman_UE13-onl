@@ -54,7 +54,7 @@ void AUE13SpiralStairs::BuildStair()
 
             mCenterComponent->SetRelativeScale3D(CylinderScale);
 
-            float CylinderZ = CylinderHeight * 0.5f;
+            float CylinderZ = CylinderHeight * 0.0f;
 
             mCenterComponent->SetRelativeLocation(
                 FVector(0.0, 0.0, CylinderZ)
@@ -76,6 +76,7 @@ void AUE13SpiralStairs::BuildStair()
 
         Step->SetStaticMesh(StepMesh);
         Step->SetupAttachment(RootComponent);
+        Step->SetRelativeScale3D(StepScale);
 
         float Angle = FMath::DegreesToRadians(AngleStep * i);
 

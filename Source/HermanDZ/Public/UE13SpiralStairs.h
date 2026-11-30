@@ -47,11 +47,15 @@ public:
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "UE13")
 	float CenterRadius = 50.0f;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UE13")
+	UStaticMeshComponent* mCenterComponent;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UE13")
+	FVector StepScale = FVector(2.5f, 1.5f, 0.25f);
+
 
 private:
 
 	TArray<UStaticMeshComponent*> mStepComponents;
-	UPROPERTY()
-	UStaticMeshComponent* mCenterComponent;
 
 };
