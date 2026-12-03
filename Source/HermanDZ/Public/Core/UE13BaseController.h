@@ -1,11 +1,8 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Controller.h"
 #include "UE13BaseController.generated.h"
-
 
 class UInputMappingContext;
 
@@ -19,7 +16,7 @@ class HERMANDZ_API AUE13BaseController : public APlayerController
 	GENERATED_BODY()
 
 	// METHOD
-
+	 
 protected:
 
 	/** Gameplay initialization */
@@ -34,6 +31,6 @@ protected:
 protected:
 
 	/** Mapping Contexts */
-	UPROPERTY(EditAnywhere, Category = "Input|Input Mappings")
+	UPROPERTY(EditAnywhere, Category = "UE13|Input|Input Mappings")
 	TArray<UInputMappingContext*> DefaultMappingContexts;
 };
