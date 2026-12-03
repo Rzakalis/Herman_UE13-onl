@@ -10,14 +10,14 @@
     <Platform Name="Win64-arm64ec" />
   </Configurations>
   <Folder Name="/Engine/">
-    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="bbe3eaac-0854-3845-b38f-a49c6fbb295c">
+    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="745dc59b-5dbf-33f5-9991-cf5df413efe1">
       <BuildType Project="BuiltWithUnrealBuildTool" />
       <Platform Project="Win64" />
       <Build Project="false" />
     </Project>
   </Folder>
   <Folder Name="/Games/">
-    <Project Path="Intermediate/ProjectFiles/HermanDZ.vcxproj" Id="7b7dcb3e-9303-334f-b644-ce47e63a4c1b">
+    <Project Path="Intermediate/ProjectFiles/HermanDZ.vcxproj" Id="b1ec675f-6115-39c2-9b43-ef54705b8492">
       <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame_Editor" />
