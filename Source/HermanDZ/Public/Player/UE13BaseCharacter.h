@@ -19,14 +19,32 @@ public:
 
 	AUE13BaseCharacter();
 
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	const UUE13HealthComponent* GetHealthComponent()
+	{
+		return HealthComponent;
+	}
+
+
 
 protected:
 
 	virtual void BeginPlay() override;
 
+	UFUNCTION()
+	virtual void OnDeath();
+
+	UFUNCTION()
+	void HealthChanged(float Health, float HealthDelta);
+
 	//PROPERTIES 
 
+public:
 
+
+protected:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	class UUE13HealthComponent* HealthComponent;
 
 
 };

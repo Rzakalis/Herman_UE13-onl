@@ -2,6 +2,7 @@
 #include "Player/UE13BaseCharacter.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/UE13HealthComponent.h"
 
 DEFINE_LOG_CATEGORY(LogUE13BaseCharacter)
 
@@ -27,6 +28,8 @@ AUE13BaseCharacter::AUE13BaseCharacter()
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 
+	// Health Component
+	HealthComponent = CreateDefaultSubobject<UUE13HealthComponent>("HealthComponent");
 }
 
 //
@@ -34,6 +37,24 @@ void AUE13BaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	HealthComponent->OnDeath.AddDynamic(this, &AUE13BaseCharacter::OnDeath);
+	HealthComponent->OnHealthChanged.AddDynamic(this, &AUE13BaseCharacter::HealthChanged);
 }
 
+//
+void AUE13BaseCharacter::OnDeath()
+{
+	GetCharacterMovement()->DisableMovement();
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	GetMesh()->SetSimulatePhysics(true);
+
+}
+
+//
+void AUE13BaseCharacter::HealthChanged(float Health, float HealthDelta)
+{
+	//лог перед билдом лучше УДАЛИТЬ!!! ибо много весит!!
+	UE_LOG(LogUE13BaseCharacter, Warning, TEXT("BaseCharacter's health was changed from %f at %f"), Health, HealthDelta);
+}

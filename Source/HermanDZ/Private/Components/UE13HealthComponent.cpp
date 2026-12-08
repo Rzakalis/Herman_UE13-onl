@@ -23,6 +23,12 @@ void UUE13HealthComponent::BeginPlay()
 	if (Owner)
 	{
 		Owner->OnTakeAnyDamage.AddDynamic(this, &UUE13HealthComponent::GetDamage);
+		SetHealth(MaxHealth);
+
+
+		//лог перед билдом лучше УДАЛИТЬ!!! ибо много весит!!
+		UE_LOG(LogUE13HealthComponent, Warning, TEXT("Health Component was succssesful initialised"));
+
 	}
 }
 
@@ -42,6 +48,7 @@ void UUE13HealthComponent::GetDamage(AActor* DamagedActor, float BaseDamage, con
 	if (IsDead())
 	{
 		OnDeath.Broadcast();
+
 	}
 }
 
@@ -55,6 +62,9 @@ void UUE13HealthComponent::SetHealth(float NewHealth)
 	Health = lUpdatedHeath;
 
 	OnHealthChanged.Broadcast(Health, lHealthDelta);
+
+	//лог перед билдом лучше УДАЛИТЬ!!! ибо много весит!!
+	UE_LOG(LogUE13HealthComponent, Warning, TEXT("Health Component -> SetHealth()"));
 }
 
 

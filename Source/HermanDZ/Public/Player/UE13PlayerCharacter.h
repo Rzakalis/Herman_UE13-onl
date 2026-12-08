@@ -34,6 +34,8 @@ protected:
 
 	void LookInput(const FInputActionValue& Value);
 
+	void OnDeath() override;
+
 	//PROPERTIES
 
 private:

@@ -89,6 +89,7 @@ void AUE13PlayerCharacter::LookInput(const FInputActionValue& Value)
 
 }
 
+
 void AUE13PlayerCharacter::DoJumpStart()
 {
 	// pass Jump to the character
@@ -99,4 +100,18 @@ void AUE13PlayerCharacter::DoJumpEnd()
 {
 	// pass StopJumping to the character
 	StopJumping();
+}
+
+void AUE13PlayerCharacter::OnDeath()
+{
+	Super::OnDeath();
+
+	APlayerController* lPlayerController = Cast<APlayerController>(GetController());
+
+	if (lPlayerController)
+	{
+		DisableInput(lPlayerController);
+	}
+
+
 }
