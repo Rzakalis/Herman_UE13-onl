@@ -43,11 +43,18 @@ void AUE13BaseCharacter::BeginPlay()
 //
 void AUE13BaseCharacter::OnDeath()
 {
+
 	GetCharacterMovement()->DisableMovement();
+
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
+	GetMesh()->DetachFromComponent(
+		FDetachmentTransformRules::KeepWorldTransform);
+
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-	GetMesh()->SetSimulatePhysics(true);
+	GetMesh()->SetAllBodiesSimulatePhysics(true);
+	GetMesh()->SetAllBodiesPhysicsBlendWeight(1.0f);
+	GetMesh()->WakeAllRigidBodies();
 
 }
 

@@ -6,6 +6,7 @@
 #include "InputAction.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/SpringArmComponent.h"
 
 #include "UE13PlayerCharacter.generated.h"
 
@@ -36,6 +37,8 @@ protected:
 
 	void OnDeath() override;
 
+	void Zoom(bool blsIsZooming);
+
 	//PROPERTIES
 
 private:
@@ -47,6 +50,9 @@ private:
 	/** First person camera */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UE13|Components", meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FirstPersonCameraComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UE13|Components", meta = (AllowPrivateAccess = "true"))
+	USpringArmComponent* SpringArmComponent;
 
 protected:
 
@@ -72,4 +78,16 @@ protected:
 	/** Handles jump end inputs from either controls or UI interfaces */
 	UFUNCTION(BlueprintCallable, Category = "UE13|Input")
 	virtual void DoJumpEnd();
+
+	/** Fire Input Action */
+	UPROPERTY(EditAnywhere, Category = "UE13|Input")
+	class UInputAction* FireAction;
+
+	/** Zoom Input Action */
+	UPROPERTY(EditAnywhere, Category = "UE13|Input")
+	class UInputAction* ZoomAction;
+
+	/** Reload Input Action */
+	UPROPERTY(EditAnywhere, Category = "UE13|Input")
+	class UInputAction* ReloadAction;
 };

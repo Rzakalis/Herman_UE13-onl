@@ -1,13 +1,14 @@
 #include "Player/UE13PlayerCharacter.h"
 #include "EnhancedInputComponent.h"
-
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/SpringArmComponent.h"
 
 
 //
+
 AUE13PlayerCharacter::AUE13PlayerCharacter()
 {
-	// Create the first person mesh that will be viewed only by this character's owner
-
+	// First Person Mesh
 	FirstPersonMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("First Person Mesh"));
 
 	FirstPersonMesh->SetupAttachment(GetMesh());
@@ -15,14 +16,27 @@ AUE13PlayerCharacter::AUE13PlayerCharacter()
 	FirstPersonMesh->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
 	FirstPersonMesh->SetCollisionProfileName(FName("NoCollision"));
 
-	// Create the Camera Component	
+	// Spring Arm
+	SpringArmComponent = CreateDefaultSubobject<USpringArmComponent>(TEXT("Spring Arm"));
+	SpringArmComponent->SetupAttachment(GetCapsuleComponent());
+
+	SpringArmComponent->SetRelativeRotation(FRotator::ZeroRotator);
+
+	SpringArmComponent->TargetArmLength = 0.0f;
+	SpringArmComponent->bUsePawnControlRotation = true;
+	SpringArmComponent->bDoCollisionTest = false;
+
+	// First Person Camera
 	FirstPersonCameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("First Person Camera"));
-	FirstPersonCameraComponent->SetupAttachment(GetMesh(), FName("head"));
-	FirstPersonCameraComponent->SetRelativeLocationAndRotation(FVector(-2.8f, 5.89f, 0.0f), FRotator(0.0f, 90.0f, -90.0f));
-	FirstPersonCameraComponent->bUsePawnControlRotation = true;
+	FirstPersonCameraComponent->SetupAttachment(SpringArmComponent);
+
+	FirstPersonCameraComponent->SetRelativeRotation(FRotator::ZeroRotator);
+	SpringArmComponent->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
+
+	FirstPersonCameraComponent->bUsePawnControlRotation = false;
 	FirstPersonCameraComponent->bEnableFirstPersonFieldOfView = true;
 	FirstPersonCameraComponent->bEnableFirstPersonScale = true;
-	FirstPersonCameraComponent->FirstPersonFieldOfView = 70.0f;
+	FirstPersonCameraComponent->FirstPersonFieldOfView = 120.0f;
 	FirstPersonCameraComponent->FirstPersonScale = 0.6f;
 }
 
@@ -45,6 +59,16 @@ void AUE13PlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		// Looking/Aiming
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AUE13PlayerCharacter::LookInput);
 
+		// Fire
+	/*	EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::OnStartFire);
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &AUE13PlayerCharacter::OnStopFire);*/
+
+		// Zoom
+		EnhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::Zoom, true);
+		EnhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Completed, this, &AUE13PlayerCharacter::Zoom, false);
+
+		// Reload
+		//EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::Reload);
 	}
 	else
 	{
@@ -107,6 +131,12 @@ void AUE13PlayerCharacter::OnDeath()
 {
 	Super::OnDeath();
 
+	FirstPersonCameraComponent->AttachToComponent(
+		GetMesh(),
+		FAttachmentTransformRules::KeepWorldTransform,
+		FName("head")
+	);
+
 	APlayerController* lPlayerController = Cast<APlayerController>(GetController());
 
 	if (lPlayerController)
@@ -115,4 +145,18 @@ void AUE13PlayerCharacter::OnDeath()
 	}
 
 
+}
+
+void AUE13PlayerCharacter::Zoom(bool bIsZooming)
+{
+	if (bIsZooming)
+	{
+	
+		FirstPersonCameraComponent->FieldOfView = 90.0f;
+	}
+	else
+	{
+	
+		FirstPersonCameraComponent->FieldOfView = 120.0f;
+	}
 }
