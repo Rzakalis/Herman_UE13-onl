@@ -2,12 +2,16 @@
 #include "EnhancedInputComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 
 //
 
 AUE13PlayerCharacter::AUE13PlayerCharacter()
 {
+
+	PrimaryActorTick.bCanEverTick = true;
+
 	// First Person Mesh
 	FirstPersonMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("First Person Mesh"));
 
@@ -38,6 +42,12 @@ AUE13PlayerCharacter::AUE13PlayerCharacter()
 	FirstPersonCameraComponent->bEnableFirstPersonScale = true;
 	FirstPersonCameraComponent->FirstPersonFieldOfView = 120.0f;
 	FirstPersonCameraComponent->FirstPersonScale = 0.6f;
+
+	GetMesh()->SetOwnerNoSee(false);
+
+	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
+	GetCharacterMovement()->MaxWalkSpeedCrouched = 150.0f;
+	GetCharacterMovement()->bCrouchMaintainsBaseLocation = true;
 }
 
 
@@ -69,6 +79,15 @@ void AUE13PlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 
 		// Reload
 		//EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::Reload);
+
+		// Crouc
+		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::CrouchInput);
+
+		//Prone
+		EnhancedInputComponent->BindAction(ProneAction,	ETriggerEvent::Started,	this, &AUE13PlayerCharacter::Prone);
+
+		//CameraSwitch
+		EnhancedInputComponent->BindAction(CameraSwitchAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::ToggleCameraView);
 	}
 	else
 	{
@@ -76,12 +95,13 @@ void AUE13PlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 			"is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."),
 			*GetNameSafe(this));
 	}
+
+	
 }
 
 void AUE13PlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
 }
 
 //
@@ -112,6 +132,35 @@ void AUE13PlayerCharacter::LookInput(const FInputActionValue& Value)
 		AddControllerPitchInput(LookAxisVector.Y);
 	}
 
+}
+
+void AUE13PlayerCharacter::CrouchInput()
+{
+	if (bIsProne)
+	{
+		StopProne();
+		return;
+	}
+
+	if (bIsCrouched)
+	{
+		UnCrouch();
+
+		if (!bIsCrouched)
+		{
+			TargetCameraHeight = StandingCameraHeight;
+		}
+	}
+	else
+	{
+		Crouch();
+		TargetCameraHeight = CrouchCameraHeight;
+	}
+}
+
+bool AUE13PlayerCharacter::IsCharacterCrouching() const
+{
+	return bIsCrouched;
 }
 
 
@@ -158,5 +207,76 @@ void AUE13PlayerCharacter::Zoom(bool bIsZooming)
 	{
 	
 		FirstPersonCameraComponent->FieldOfView = 120.0f;
+	}
+}
+
+void AUE13PlayerCharacter::Prone()
+{
+	if (bIsProne)
+	{
+		StopProne();
+		return;
+	}
+
+	if (!bIsCrouched)
+	{
+		return;
+	}
+
+	bIsProne = true;
+	TargetCameraHeight = ProneCameraHeight;
+	GetCharacterMovement()->MaxWalkSpeedCrouched = 80.0f;
+}
+
+void AUE13PlayerCharacter::StopProne()
+{
+	if (!bIsProne)
+	{
+		return;
+	}
+
+	bIsProne = false;
+	TargetCameraHeight = CrouchCameraHeight;
+	GetCharacterMovement()->MaxWalkSpeedCrouched = 150.0f;
+}
+
+void AUE13PlayerCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (!bIsThirdPerson)
+	{
+		FVector CurrentLocation = SpringArmComponent->GetRelativeLocation();
+
+		float NewHeight = FMath::FInterpTo(
+			CurrentLocation.Z,
+			TargetCameraHeight,
+			DeltaTime,
+			CameraInterpSpeed
+		);
+
+		SpringArmComponent->SetRelativeLocation(
+			FVector(CurrentLocation.X, CurrentLocation.Y, NewHeight)
+		);
+	}
+}
+
+void AUE13PlayerCharacter::ToggleCameraView()
+{
+	bIsThirdPerson = !bIsThirdPerson;
+
+	if (bIsThirdPerson)
+	{
+		SpringArmComponent->TargetArmLength = 300.0f;
+		SpringArmComponent->SetRelativeLocation(
+			FVector(0.0f, 0.0f, 64.0f)
+		);
+	}
+	else
+	{
+		SpringArmComponent->TargetArmLength = 0.0f;
+		SpringArmComponent->SetRelativeLocation(
+			FVector(0.0f, 0.0f, TargetCameraHeight)
+		);
 	}
 }
