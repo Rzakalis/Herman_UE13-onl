@@ -46,5 +46,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	class UUE13HealthComponent* HealthComponent;
 
-
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	class UUE13WeaponComponent* WeaponComponent;
 };

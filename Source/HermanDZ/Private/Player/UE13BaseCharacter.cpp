@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/UE13HealthComponent.h"
+#include "Components/UE13WeaponComponent.h"
 
 DEFINE_LOG_CATEGORY(LogUE13BaseCharacter)
 
@@ -29,6 +30,9 @@ AUE13BaseCharacter::AUE13BaseCharacter()
 
 	// Health Component
 	HealthComponent = CreateDefaultSubobject<UUE13HealthComponent>("HealthComponent");
+
+	// Weapon Component
+	WeaponComponent = CreateDefaultSubobject<UUE13WeaponComponent>("WeaponComponent");
 }
 
 //
