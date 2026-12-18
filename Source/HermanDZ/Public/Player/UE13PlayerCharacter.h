@@ -40,6 +40,15 @@ protected:
 
 	void Zoom(bool blsIsZooming);
 
+	/* weapons */
+
+	void OnStartFire();
+
+	void OnStopFire();
+
+	void Reload();
+
+
 	//PROPERTIES
 
 public: 
@@ -121,13 +130,13 @@ protected:
 	UFUNCTION(BlueprintPure, Category = "UE13|Movement")
 	bool IsCharacterCrouching() const;
 
-	/** Fire Input Action */
-	UPROPERTY(EditAnywhere, Category = "UE13|Input")
-	class UInputAction* FireAction;
-
 	/** Zoom Input Action */
 	UPROPERTY(EditAnywhere, Category = "UE13|Input")
 	class UInputAction* ZoomAction;
+
+	/** Fire Input Action */
+	UPROPERTY(EditAnywhere, Category = "UE13|Input")
+	class UInputAction* FireAction;
 
 	/** Reload Input Action */
 	UPROPERTY(EditAnywhere, Category = "UE13|Input")

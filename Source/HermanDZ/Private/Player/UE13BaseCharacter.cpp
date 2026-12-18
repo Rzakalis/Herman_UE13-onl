@@ -36,6 +36,39 @@ AUE13BaseCharacter::AUE13BaseCharacter()
 }
 
 //
+bool AUE13BaseCharacter::GetAimPoint(FHitResult& Hit, FVector& AimPoint, float TraceDistance) const
+{
+	APlayerController* lController = GetController<APlayerController>();
+
+	if (!lController)
+	{
+		return false;
+	}
+
+	FVector lViewLocation;
+	FRotator lViewRotation;
+	lController->GetPlayerViewPoint(lViewLocation, lViewRotation);
+
+	FVector lAimDirection = lViewRotation.Vector();
+	FVector lTraceEnd = lViewLocation + lAimDirection * TraceDistance;
+
+	FHitResult lHit;
+	FCollisionQueryParams lParams;
+	lParams.AddIgnoredActor(this);
+	if (GetWorld()->LineTraceSingleByChannel(lHit, lViewLocation, lTraceEnd, ECC_Visibility, lParams))
+	{
+		Hit = lHit;
+		AimPoint = lHit.Location;
+		return true;
+
+	}
+
+	AimPoint = lTraceEnd;
+	return true;
+
+}
+
+//
 void AUE13BaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();

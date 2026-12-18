@@ -3,7 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
-
+#include "Components/UE13WeaponComponent.h"
 
 //
 
@@ -70,15 +70,15 @@ void AUE13PlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AUE13PlayerCharacter::LookInput);
 
 		// Fire
-	/*	EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::OnStartFire);
-		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &AUE13PlayerCharacter::OnStopFire);*/
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::OnStartFire);
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &AUE13PlayerCharacter::OnStopFire);
 
 		// Zoom
 		EnhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::Zoom, true);
 		EnhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Completed, this, &AUE13PlayerCharacter::Zoom, false);
 
 		// Reload
-		//EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::Reload);
+		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::Reload);
 
 		// Crouc
 		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &AUE13PlayerCharacter::CrouchInput);
@@ -102,6 +102,10 @@ void AUE13PlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 void AUE13PlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	GetMesh()->HideBoneByName(FName("head"), EPhysBodyOp::PBO_None);
+
+	check(HealthComponent);
+	check(WeaponComponent);
 }
 
 //
@@ -201,13 +205,31 @@ void AUE13PlayerCharacter::Zoom(bool bIsZooming)
 	if (bIsZooming)
 	{
 	
-		FirstPersonCameraComponent->FieldOfView = 90.0f;
+		FirstPersonCameraComponent->FieldOfView = 100.0f;
 	}
 	else
 	{
 	
 		FirstPersonCameraComponent->FieldOfView = 120.0f;
 	}
+}
+
+//
+void AUE13PlayerCharacter::OnStartFire()
+{
+	WeaponComponent->StartFire();
+}
+
+//
+void AUE13PlayerCharacter::OnStopFire()
+{
+	WeaponComponent->StopFire();
+}
+
+//
+void AUE13PlayerCharacter::Reload()
+{
+	WeaponComponent->Reload();
 }
 
 void AUE13PlayerCharacter::Prone()

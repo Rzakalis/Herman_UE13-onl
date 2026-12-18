@@ -25,6 +25,7 @@ public:
 		return HealthComponent;
 	}
 
+	bool GetAimPoint(FHitResult& Hit, FVector& AimPoint, float TraceDistance) const;
 
 
 protected:
