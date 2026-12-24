@@ -1,9 +1,9 @@
-//
 #include "Player/UE13BaseCharacter.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/UE13HealthComponent.h"
 #include "Components/UE13WeaponComponent.h"
+
 
 DEFINE_LOG_CATEGORY(LogUE13BaseCharacter)
 
@@ -64,8 +64,20 @@ bool AUE13BaseCharacter::GetAimPoint(FHitResult& Hit, FVector& AimPoint, float T
 	}
 
 	AimPoint = lTraceEnd;
+
+	//UKismetSystemLibrary::DrawDebugLine(GetWorld(), lViewLocation, lTraceEnd, FLinearColor::Green, 1.0f, 1.0f);
+
 	return true;
 
+}
+
+//
+float AUE13BaseCharacter::PlayReloadAnimation()
+{
+	GetMesh()->PlayAnimation(ReloadAnim, false);
+	float lReloadTime = ReloadAnim->GetPlayLength();
+
+	return lReloadTime;
 }
 
 //

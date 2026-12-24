@@ -27,6 +27,7 @@ public:
 
 	bool GetAimPoint(FHitResult& Hit, FVector& AimPoint, float TraceDistance) const;
 
+	float PlayReloadAnimation();
 
 protected:
 
@@ -42,6 +43,8 @@ protected:
 
 public:
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "UE13|Animation")
+	UAnimationAsset* ReloadAnim;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)

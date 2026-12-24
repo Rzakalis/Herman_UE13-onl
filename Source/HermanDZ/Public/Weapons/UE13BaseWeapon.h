@@ -24,7 +24,15 @@ public:
 
 
 	void MakeShot();
-	void IsReload();
+	void GetTraceData(FVector& TraceStart, FVector& TraceEnd) const;
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void CreateProjectile(FVector TraceStart, FVector TraceEnd, FRotator DeltaRotator);
+
+	void IsReloading();
+	void DecreaseAmmo();
+
+	void MakeHit(FHitResult& lHitResult, const FVector& lTraceStart, const FVector& lTraceEnd);
 
 
 
@@ -67,7 +75,17 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "UE13|Weapon")
 	FName MuzzleSocketName = "Muzzle";
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "UE13|Weapon")
+	TSubclassOf<UDamageType> DamageType;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "UE13|Weapon")
+	FAmmoData DefaultAmmo{ 30,3 };
+
+
 private:
 
+	FAmmoData CurrentAmmo;
+
+	bool blsRealoadInProgress = false;
 
 };
