@@ -23,6 +23,7 @@ public:
 	void Reload();
 
 
+
 	void MakeShot();
 	void GetTraceData(FVector& TraceStart, FVector& TraceEnd) const;
 
@@ -32,12 +33,22 @@ public:
 	void IsReloading();
 	void DecreaseAmmo();
 
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "UE13|Ammo")
+	FAmmoData GetCurrentAmmo() const { return CurrentAmmo; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "UE13|Ammo")
+	FAmmoData GetDefaultAmmo() const { return DefaultAmmo; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "UE13|Ammo")
+	bool IsReloadingInProgress() const { return blsRealoadInProgress; }
+
 	void MakeHit(FHitResult& lHitResult, const FVector& lTraceStart, const FVector& lTraceEnd);
 
 
 
 protected:
 
+	bool HasAmmo() const;
 
 private:
 
@@ -60,6 +71,9 @@ protected:
 	UPROPERTY( VisibleAnywhere, BlueprintReadWrite, Category = "UE13|Components")
 	USkeletalMeshComponent* WeaponMesh;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "UE13|Components")
+	class UUE13BarrelComponent* BarrelComponent;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	FTimerHandle ShotTimerHandle;
 
@@ -80,6 +94,8 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "UE13|Weapon")
 	FAmmoData DefaultAmmo{ 30,3 };
+
+
 
 
 private:

@@ -14,18 +14,18 @@ AUE13PlayerCharacter::AUE13PlayerCharacter()
 
 	// First Person Mesh
 	FirstPersonMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("First Person Mesh"));
-
-	FirstPersonMesh->SetupAttachment(GetMesh());
-	FirstPersonMesh->SetOnlyOwnerSee(true);
-	FirstPersonMesh->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+	FirstPersonMesh->SetupAttachment(FirstPersonCameraComponent);
 	FirstPersonMesh->SetCollisionProfileName(FName("NoCollision"));
+	FirstPersonMesh->CastShadow = false;
+
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationRoll = false;
+	bUseControllerRotationYaw = true;
 
 	// Spring Arm
 	SpringArmComponent = CreateDefaultSubobject<USpringArmComponent>(TEXT("Spring Arm"));
 	SpringArmComponent->SetupAttachment(GetCapsuleComponent());
-
 	SpringArmComponent->SetRelativeRotation(FRotator::ZeroRotator);
-
 	SpringArmComponent->TargetArmLength = 0.0f;
 	SpringArmComponent->bUsePawnControlRotation = true;
 	SpringArmComponent->bDoCollisionTest = false;
@@ -33,17 +33,9 @@ AUE13PlayerCharacter::AUE13PlayerCharacter()
 	// First Person Camera
 	FirstPersonCameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("First Person Camera"));
 	FirstPersonCameraComponent->SetupAttachment(SpringArmComponent);
-
 	FirstPersonCameraComponent->SetRelativeRotation(FRotator::ZeroRotator);
 	SpringArmComponent->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
-
 	FirstPersonCameraComponent->bUsePawnControlRotation = false;
-	FirstPersonCameraComponent->bEnableFirstPersonFieldOfView = true;
-	FirstPersonCameraComponent->bEnableFirstPersonScale = true;
-	FirstPersonCameraComponent->FirstPersonFieldOfView = 120.0f;
-	FirstPersonCameraComponent->FirstPersonScale = 0.6f;
-
-	GetMesh()->SetOwnerNoSee(false);
 
 	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 	GetCharacterMovement()->MaxWalkSpeedCrouched = 150.0f;
@@ -102,10 +94,11 @@ void AUE13PlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 void AUE13PlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	GetMesh()->HideBoneByName(FName("head"), EPhysBodyOp::PBO_None);
 
 	check(HealthComponent);
 	check(WeaponComponent);
+
+	ApplyCameraView();
 }
 
 //
@@ -248,6 +241,16 @@ void AUE13PlayerCharacter::Prone()
 	bIsProne = true;
 	TargetCameraHeight = ProneCameraHeight;
 	GetCharacterMovement()->MaxWalkSpeedCrouched = 80.0f;
+
+	if (WeaponComponent)
+	{
+		WeaponComponent->StopFire();
+	}
+
+	if (!bIsThirdPerson)
+	{
+		ApplyCameraView();
+	}
 }
 
 void AUE13PlayerCharacter::StopProne()
@@ -260,6 +263,11 @@ void AUE13PlayerCharacter::StopProne()
 	bIsProne = false;
 	TargetCameraHeight = CrouchCameraHeight;
 	GetCharacterMovement()->MaxWalkSpeedCrouched = 150.0f;
+
+	if (!bIsThirdPerson)
+	{
+		ApplyCameraView();
+	}
 }
 
 void AUE13PlayerCharacter::Tick(float DeltaTime)
@@ -283,22 +291,55 @@ void AUE13PlayerCharacter::Tick(float DeltaTime)
 	}
 }
 
+void AUE13PlayerCharacter::ApplyCameraView()
+{
+	const bool bIsLocallyControlled = IsLocallyControlled();
+
+	if (bIsThirdPerson)
+	{
+		GetMesh()->UnHideBoneByName(FName("head"));
+		SpringArmComponent->TargetArmLength = 300.0f;
+		SpringArmComponent->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
+
+		GetMesh()->SetOwnerNoSee(false);
+		GetMesh()->SetVisibility(true, true);
+
+		FirstPersonMesh->SetVisibility(false, true);
+		FirstPersonMesh->SetOwnerNoSee(true);
+	}
+	else
+	{
+		SpringArmComponent->TargetArmLength = 0.0f;
+		SpringArmComponent->SetRelativeLocation(FVector(0.0f, 0.0f, TargetCameraHeight));
+
+
+		const bool bHideWholeBodyInFirstPerson = bIsLocallyControlled && bIsProne;
+
+		GetMesh()->SetOwnerNoSee(bHideWholeBodyInFirstPerson);
+		GetMesh()->SetVisibility(true, true);
+
+		if (bHideWholeBodyInFirstPerson)
+		{
+			GetMesh()->UnHideBoneByName(FName("head"));
+		}
+		else
+		{
+			GetMesh()->HideBoneByName(FName("head"), EPhysBodyOp::PBO_None);
+		}
+
+		FirstPersonMesh->SetVisibility(false, true);
+		FirstPersonMesh->SetOwnerNoSee(true);
+	}
+}
+
 void AUE13PlayerCharacter::ToggleCameraView()
 {
 	bIsThirdPerson = !bIsThirdPerson;
 
 	if (bIsThirdPerson)
 	{
-		SpringArmComponent->TargetArmLength = 300.0f;
-		SpringArmComponent->SetRelativeLocation(
-			FVector(0.0f, 0.0f, 64.0f)
-		);
+		GetMesh()->UnHideBoneByName(FName("head"));
 	}
-	else
-	{
-		SpringArmComponent->TargetArmLength = 0.0f;
-		SpringArmComponent->SetRelativeLocation(
-			FVector(0.0f, 0.0f, TargetCameraHeight)
-		);
-	}
+
+	ApplyCameraView();
 }

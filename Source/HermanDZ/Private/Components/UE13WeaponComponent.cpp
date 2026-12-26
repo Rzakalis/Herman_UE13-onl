@@ -60,7 +60,12 @@ void UUE13WeaponComponent::AttachWeaponToSocket(AUE13BaseWeapon* WeaponToEquip, 
 		return;
 	}
 
-	FAttachmentTransformRules lAttachmentRules(EAttachmentRule::SnapToTarget, true);
+	FAttachmentTransformRules lAttachmentRules(
+		EAttachmentRule::SnapToTarget, // Location
+		EAttachmentRule::SnapToTarget, // Rotation
+		EAttachmentRule::KeepRelative, // Scale (не ломаем размер оружия!)
+		true
+	);
 
 	// Оружие в руках
 	if (bToEquip)

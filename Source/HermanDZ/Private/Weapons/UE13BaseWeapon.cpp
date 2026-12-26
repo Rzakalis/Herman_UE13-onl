@@ -1,6 +1,7 @@
 #include "Weapons/UE13BaseWeapon.h"
 #include "Player/UE13BaseCharacter.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/UE13BarrelComponent.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUE13BaseWeapon, All, All);
 
@@ -12,6 +13,9 @@ AUE13BaseWeapon::AUE13BaseWeapon()
 
 	WeaponMesh = CreateDefaultSubobject<USkeletalMeshComponent>("WeaponMesh");
 	SetRootComponent(WeaponMesh);
+
+	BarrelComponent = CreateDefaultSubobject<UUE13BarrelComponent>("BarrelComponent");
+	BarrelComponent->SetupAttachment(WeaponMesh, MuzzleSocketName);
 }
 
 //
@@ -28,10 +32,12 @@ void AUE13BaseWeapon::BeginPlay()
 //
 void AUE13BaseWeapon::StartFire()
 {
-	if (!blsRealoadInProgress)
+	if (blsRealoadInProgress || !HasAmmo())
 	{
-		GetWorldTimerManager().SetTimer(ShotTimerHandle, this, &AUE13BaseWeapon::MakeShot, TimeBetweenShots, true, 0.0f);
+		return;
 	}
+
+	GetWorldTimerManager().SetTimer(ShotTimerHandle, this, &AUE13BaseWeapon::MakeShot, TimeBetweenShots, true, 0.0f);
 }
 
 //
@@ -43,50 +49,66 @@ void AUE13BaseWeapon::StopFire()
 //
 void AUE13BaseWeapon::Reload()
 {
-	if (CurrentAmmo.Clips == 0)
+	if (blsRealoadInProgress || CurrentAmmo.Clips <= 0 || CurrentAmmo.Bullets == DefaultAmmo.Bullets)
 	{
 		return;
 	}
 
-	if (CurrentAmmo.Bullets == DefaultAmmo.Bullets)
-	{
-		return;
-	}
-
-	// Get Charater
 	const auto lBaseCharacter = Cast<AUE13BaseCharacter>(GetOwner());
 	if (!lBaseCharacter)
 	{
 		return;
 	}
 
-	float lReloadAnimTime = lBaseCharacter->PlayReloadAnimation();
-	blsRealoadInProgress = true;
+	StopFire();
 
-	GetWorldTimerManager().SetTimer(ReloadTimerHandle, this, &AUE13BaseWeapon::IsReloading, 1.0f, false, lReloadAnimTime);
+	const float lReloadAnimTime = FMath::Max(0.1f, lBaseCharacter->PlayReloadAnimation());
+	blsRealoadInProgress = true;
 
 	CurrentAmmo.Clips--;
 	CurrentAmmo.Bullets = DefaultAmmo.Bullets;
+
+	GetWorldTimerManager().SetTimer(ReloadTimerHandle, this, &AUE13BaseWeapon::IsReloading, lReloadAnimTime, false);
 }
 
+//
+bool AUE13BaseWeapon::HasAmmo() const
+{
+	return CurrentAmmo.Bullets > 0 || CurrentAmmo.Clips > 0;
+}
+
+//
 void AUE13BaseWeapon::MakeShot()
 {
-	FVector lTraceStart, lTraceEnd;
+	if (blsRealoadInProgress || CurrentAmmo.Bullets <= 0)
+	{
+		StopFire();
+		return;
+	}
 
-	// Shooting from TraceData
-	GetTraceData(lTraceStart, lTraceEnd);
-	FHitResult lHitResult;
-	MakeHit(lHitResult, lTraceStart, lTraceEnd);
+	if (BarrelComponent)
+	{
+		BarrelComponent->SpawnProjectile();
+	}
 
-	/////////////////////////////////////////
-	// Shooting from Create Actor Projectile
-	//FRotator lDeltaRotator;
-	//CreateProjectile(lTraceStart, lTraceEnd, lDeltaRotator);
-	/////////////////////////////////////////
-	
 	DecreaseAmmo();
 }
 
+//
+void AUE13BaseWeapon::DecreaseAmmo()
+{
+	CurrentAmmo.Bullets = FMath::Max(0, CurrentAmmo.Bullets - 1);
+
+	if (CurrentAmmo.Bullets == 0)
+	{
+		StopFire();
+
+		if (CurrentAmmo.Clips > 0)
+		{
+			Reload();
+		}
+	}
+}
 //
 void AUE13BaseWeapon::GetTraceData(FVector& TraceStart, FVector& TraceEnd) const
 {
@@ -125,16 +147,7 @@ void AUE13BaseWeapon::IsReloading()
 	blsRealoadInProgress = !blsRealoadInProgress;
 }
 
-void AUE13BaseWeapon::DecreaseAmmo()
-{
-	CurrentAmmo.Bullets--;
 
-	if (CurrentAmmo.Bullets == 0)
-	{
-		StopFire();
-		Reload();
-	}
-}
 
 //
 void AUE13BaseWeapon::MakeHit(FHitResult& HitResult, const FVector& TraceStart, const FVector& TraceEnd)

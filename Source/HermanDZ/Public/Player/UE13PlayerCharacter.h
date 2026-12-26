@@ -96,6 +96,7 @@ private:
 	bool bIsThirdPerson = false;
 
 	void ToggleCameraView();
+	void ApplyCameraView();
 
 protected:
 
