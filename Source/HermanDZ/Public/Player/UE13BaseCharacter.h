@@ -24,7 +24,8 @@ public:
 	{
 		return HealthComponent;
 	}
-
+	
+	UFUNCTION(BlueprintCallable)
 	bool GetAimPoint(FHitResult& Hit, FVector& AimPoint, float TraceDistance) const;
 
 	float PlayReloadAnimation();
