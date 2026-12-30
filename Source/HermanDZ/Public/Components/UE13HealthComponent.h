@@ -21,6 +21,7 @@ class HERMANDZ_API UUE13HealthComponent : public UActorComponent
 public:	
 
 	UUE13HealthComponent();
+	UFUNCTION(BlueprintCallable)
 	void HealActor(float HealthToAdd);
 
 protected:
